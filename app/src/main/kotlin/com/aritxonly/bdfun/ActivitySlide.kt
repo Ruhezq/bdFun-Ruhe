@@ -102,6 +102,8 @@ internal class ActivitySlide private constructor(private val activity: BdFunActi
     private var closing = false
     internal val ownsWindowBackground get() = transparent || closing
     private var gestureStart = 0f
+    // 本次手势的首帧进度；手势内按相对位移推进，避免首帧跳值让页面先瞬移一段。
+    private var gestureBase = 0f
     private var previewing = false
     private var captureId = 0
     private var capturing = false
@@ -185,7 +187,13 @@ internal class ActivitySlide private constructor(private val activity: BdFunActi
             !android.animation.ValueAnimator.areAnimatorsEnabled()) return
         val views = prepare() ?: return
         animator?.cancel()
-        if (!previewing) gestureStart = fraction
+        val first = !previewing
+        if (first) {
+            gestureStart = fraction
+            // 快速轻扫时系统首帧进度可能已经跳掉十几百分比，直接套用会让页面先瞬移一段。
+            // 手势内的进度统一从首帧起算，首帧只把图层挂上、画面不动。
+            gestureBase = progress
+        }
         // 请求复制上一帧（未位移的整页），手势期间仍显示真实页面并允许取消。
         if (!previewing && fraction == 0f && !capturing && foreground == null) {
             val id = ++captureId
@@ -205,7 +213,14 @@ internal class ActivitySlide private constructor(private val activity: BdFunActi
             }
         }
         previewing = true
-        fraction = slideGestureFraction(gestureStart, progress)
+        if (first) {
+            views.render(fraction)
+            return
+        }
+        val next = slideGestureFraction(gestureStart, (progress - gestureBase).coerceAtLeast(0f))
+        // 异常回填帧会让画面来回抽动，直接丢掉；正常跟手的相邻帧差值远小于此阈值。
+        if (kotlin.math.abs(next - fraction) > .35f) return
+        fraction = next
         views.render(fraction)
     }
 

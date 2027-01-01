@@ -26,6 +26,10 @@ internal class OneTakeCorners : ViewOutlineProvider() {
 
     fun update(width: Int, height: Int, radius: Float): Boolean {
         if (bounds.right == width && bounds.bottom == height && lastRadius == radius) return false
+        // 每帧半径通常只变零点几像素，重建一次 MIUIX 圆角路径再刷新轮廓很吃帧预算；
+        // 尺寸没变、半径差不到半像素时直接沿用上一帧的路径。
+        if (bounds.right == width && bounds.bottom == height && !lastRadius.isNaN() &&
+            kotlin.math.abs(radius - lastRadius) < .5f) return false
         bounds.set(0, 0, width, height)
         lastRadius = radius
         if (radius <= .5f) return true

@@ -129,13 +129,25 @@ internal class XiaomiTransition private constructor(
         if (!opened || closing || activity.isDestroyed || activity.isInPictureInPictureMode) return
         val parent = root
         if (parent.width != frame.width || parent.height != frame.height || parent.childCount == 0) return
-        if (!previewing) {
+        val first = !previewing
+        if (first) {
             stopAnimator()
             previewing = true
+            // 快速轻扫时系统首帧进度可能已经跳掉一截，直接套用会让页面先瞬移一下，
+            // 手感上就是“轻扫边缘先抽搐一下”。手势内的进度统一从首帧起算，
+            // 首帧只把图层挂上，画面本身不动。
+            previewBase = progress
+            requireLayers(parent).update(fraction, 0f)
+            return
         }
-        val layer = requireLayers(parent)
-        fraction = 1f - 0.80f * progress.coerceIn(0f, 1f)
-        layer.update(fraction, 0f)
+        val next = 1f - 0.80f * (progress - previewBase).coerceIn(0f, 1f)
+        // 个别机型偶发把触摸坐标回填成 0，进度会瞬间跳回起点；这类异常帧直接丢掉，
+        // 免得画面来回抽一下。正常跟手的相邻帧差值远小于此阈值。
+        if (kotlin.math.abs(next - fraction) > .35f) return
+        // 手指按住不动时系统仍会发进度事件，变化不到半个像素就不必重新提交一帧。
+        if (kotlin.math.abs(next - fraction) < .0015f) return
+        fraction = next
+        requireLayers(parent).update(fraction, 0f)
     }
 
     fun restorePreview() {
@@ -162,6 +174,8 @@ internal class XiaomiTransition private constructor(
         animator = null
     }
     private var fraction = 0f
+    // 本次手势的起始进度；手势内只按相对位移推进，避免首帧进度跳值把画面顶一下。
+    private var previewBase = 0f
     private var layers: OneTakeLayers? = null
 
     fun close(finish: () -> Unit): Boolean {

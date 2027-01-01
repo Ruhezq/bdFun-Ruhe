@@ -85,6 +85,8 @@ internal class OneTakeLayers(
         maxOf(.001f, Scale203.OVERSHOOT * kotlin.math.sqrt(dx * dx + dy * dy)))
     private var scroll = Offset.Zero
     private var showingList = false
+    // 上一次真正重绘圆形卡片时的透明度，用来跳过看不出差别的重绘。
+    private var drawnAlpha = -1f
     fun moveTo(delta: Offset) {
         if (scroll == delta) return
         scroll = delta
@@ -147,7 +149,9 @@ internal class OneTakeLayers(
             thumbAlpha < 1f / 255f -> 0f
             else -> thumbAlpha
         }
-        if (circular && alpha > .001f) card.invalidate()
+        // 圆形卡片每帧重绘整张位图，开销明显；透明度变化不到一个色阶时沿用上一帧。
+        if (circular && alpha > .001f && kotlin.math.abs(alpha - drawnAlpha) > 1f / 255f) card.invalidate()
+        drawnAlpha = alpha
         val x = left + (b.width() - w) * .5f
         val y = top + (b.height() - h) * .5f
         // 视频页有不透明的全屏底色。仅在其裁剪轮廓完全遮住缩小的截图时跳过底图。
