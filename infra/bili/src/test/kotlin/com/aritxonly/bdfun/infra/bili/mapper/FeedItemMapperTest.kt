@@ -31,6 +31,20 @@ class FeedItemMapperTest {
             assertFalse(ordinary.video!!.isCharge)
         }
     }
+    @Test fun authorVipAcceptsSnakeCaseStatusAndTypeFromDynamicModuleAuthor() {
+        val raw = item()
+        val author = raw.getJSONObject("modules").getJSONObject("module_author")
+        author.put("vip", JSONObject().put("status", 1).put("type", 0))
+        assertTrue(parseFeedItem(raw)!!.authorVip)
+        author.put("vip", JSONObject().put("status", 0).put("type", 1))
+        assertTrue(parseFeedItem(raw)!!.authorVip)
+        author.put("vip", JSONObject().put("status", 0).put("type", 0).put("due_date", 0))
+        assertFalse(parseFeedItem(raw)!!.authorVip)
+        author.put("vip", JSONObject().put("vipStatus", 1).put("vipType", 2))
+        assertTrue(parseFeedItem(raw)!!.authorVip)
+        author.remove("vip")
+        assertFalse(parseFeedItem(raw)!!.authorVip)
+    }
     @Test fun missingModulesOrAuthorIsRejectedButEmptyAuthorAndLongIdAreRetained() {
         assertNull(parseFeedItem(JSONObject()))
         assertNull(parseFeedItem(JSONObject().put("modules", JSONObject())))

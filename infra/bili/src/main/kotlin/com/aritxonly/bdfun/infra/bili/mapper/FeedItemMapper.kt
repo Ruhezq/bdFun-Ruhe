@@ -41,7 +41,12 @@ internal fun parseFeedItem(item: JSONObject, allowOrig: Boolean = true): FeedIte
             name = author.s("name"),
             face = avatar(author.s("face"), 120),
             mid = author.l("mid"),
-            authorVip = author.optJSONObject("vip")?.optInt("vipType", 0) == 2,
+            // 与评论区一致：会员有效即显红名。注意动态接口 module_author.vip 用的是下划线命名
+            // （status / type），社区类接口才给 vipStatus / vipType，两种都要认，否则恒为 false。
+            authorVip = author.optJSONObject("vip")?.let { vip ->
+                vip.optInt("vipStatus", vip.optInt("status", 0)) == 1 ||
+                    vip.optInt("vipType", vip.optInt("type", 0)) > 0
+            } ?: false,
             ipLocation = author.s("pub_location_text")
             .ifBlank { author.s("pub_location") }
             .ifBlank { author.s("ip_location") }

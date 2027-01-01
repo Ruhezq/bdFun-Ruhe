@@ -9,8 +9,10 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -45,8 +47,8 @@ internal fun WideSpaceProfile(
         SpaceBanner(content.banner.bitmap, aspect = 2.35f)
         // 头像上移 38dp 但保留原占位。trimBottom 同时移动内容和收缩占位，给昵称留出 14dp。
         SpaceProfileAvatar(content, actions)
-        Column(Modifier.fillMaxWidth().trimBottom(24.dp).padding(horizontal = 16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Column(Modifier.fillMaxWidth().trimBottom(22.dp).padding(horizontal = 16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(13.dp)) {
             Text(profile?.name.orEmpty(), color = colors.primary, fontSize = 21.sp,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center, fontWeight = FontWeight.Medium)
             SpaceProfileBadges(content, actions)
@@ -69,19 +71,33 @@ internal fun WideSpaceProfile(
                 modifier = Modifier.fillMaxWidth().clip(rememberRoundedContentCardShape()).background(colors.surfaceContainer).padding(16.dp), fontSize = 13.sp)
             if (!profile?.officialTitle.isNullOrBlank()) Text(profile?.officialTitle.orEmpty(), color = colors.onBackgroundVariant, fontSize = 12.sp)
             if (!profile?.officialDesc.isNullOrBlank()) Text(profile?.officialDesc.orEmpty(), color = colors.onBackgroundVariant, fontSize = 12.sp)
-            SpaceProfileMetaLine(
-                mid = mid,
-                ipLocation = profile?.ipLocation.orEmpty(),
-                color = colors.onBackgroundVariant,
-                fontSize = 12.sp,
-                modifier = Modifier.fillMaxWidth(),
-            )
-            Text("充电 · ${formatCountNoDecimal(profile?.chargingCount ?: 0)}人已为其充电", color = colors.onBackgroundVariant,
-                fontSize = 13.sp, modifier = Modifier.fillMaxWidth().clip(rememberRoundedContentCardShape())
-                    .background(colors.surfaceContainer).clickable {
-                        runCatching { openInAppWebPage(context, "https://space.bilibili.com/$mid/upower/rank") }
-                            .onFailure { context.showToast("无法打开充电页") }
-                    }.padding(16.dp))
+            // UID 和充电合并成一行：硬币跟在 UID 后面，充电贴在行尾，宽屏左栏更紧凑。
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                SpaceProfileMetaLine(
+                    mid = mid,
+                    coins = profile?.coins ?: 0.0,
+                    ipLocation = profile?.ipLocation.orEmpty(),
+                    color = colors.onBackgroundVariant,
+                    fontSize = 12.sp,
+                )
+                Spacer(Modifier.weight(1f))
+                Row(
+                    modifier = Modifier
+                        .clip(rememberRoundedContentCardShape())
+                        .background(colors.surfaceContainer)
+                        .clickable {
+                            runCatching { openInAppWebPage(context, "https://space.bilibili.com/$mid/upower/rank") }
+                                .onFailure { context.showToast("无法打开充电页") }
+                        }
+                        .padding(horizontal = 8.dp, vertical = 3.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    ChargeGlyph(size = 12.dp)
+                    Spacer(Modifier.width(3.dp))
+                    Text("${formatCountNoDecimal(profile?.chargingCount ?: 0)}人充电",
+                        color = colors.onBackgroundVariant, fontSize = 11.sp, maxLines = 1)
+                }
+            }
         }
     }
 }

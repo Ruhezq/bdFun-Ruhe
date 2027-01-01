@@ -50,6 +50,11 @@ open class MainActivity : BdFunActivity() {
         // 弹层这些更靠内的返回逻辑仍然优先消费；只有没人处理时才落到这里。
         onBackPressedDispatcher.addCallback(this, object : androidx.activity.OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
+                // 卡片转场刚发起、视频页还没建好时，返回会先落到首页。这时应该放弃这次打开、
+                // 留在首页，而不是把整个任务收到后台（看起来就是“点进去还没加载就退回桌面”）。
+                if (XiaomiTransition.requestCancelOpening()) return
+                // 首页不在前台时，返回不该由这里收尾，否则会把别的页面连同任务一起送进后台。
+                if (!hasWindowFocus()) return
                 moveTaskToBack(true)
             }
         })

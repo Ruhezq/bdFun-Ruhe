@@ -66,14 +66,14 @@ private fun MinePage(
         // 避让放进可滚动内容，视口本身铺满窗口，才能滚入状态栏下的渐进模糊层。
         LazyColumn(Modifier.fillMaxSize().overScrollVertical().nestedScroll(MineTopBoundary),
             state = listState, overscrollEffect = null,
-            contentPadding = if (wide) PaddingValues(start = 22.dp, top = statusBarTop + 25.dp, end = 22.dp, bottom = 110.dp)
+            contentPadding = if (wide) PaddingValues(start = 12.dp, top = statusBarTop + 12.dp, end = 12.dp, bottom = 110.dp)
                 else PaddingValues(bottom = 110.dp),
-            verticalArrangement = Arrangement.spacedBy(TeakUiStyle.design.itemSpacing(16.dp, 8.dp))) {
+            verticalArrangement = Arrangement.spacedBy(TeakUiStyle.design.itemSpacing(6.dp, 3.dp))) {
             if (request.profile == null && request.loggedIn && request.sessionLoading) {
                 item { Text("正在加载账号资料…", Modifier.padding(24.dp), color = MiuixTheme.colorScheme.onBackgroundVariant) }
             } else if (request.profile == null) {
                 item {
-                    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         MineHero(null, navigation, wide)
                         if (wide) MineSettingsCard(navigation.onOpenSettings)
                     }
@@ -82,12 +82,12 @@ private fun MinePage(
 
             } else if (shown != null) {
                 if (wide) item {
-                    Row(horizontalArrangement = Arrangement.spacedBy(22.dp)) {
-                        Column(Modifier.weight(0.45f), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Column(Modifier.weight(0.45f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             MineHero(shown, navigation, wide = true)
                             MineSettingsCard(navigation.onOpenSettings)
                         }
-                        Column(Modifier.weight(0.55f).padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                        Column(Modifier.weight(0.55f).padding(top = 2.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             sections.forEach { section ->
                                 key(section) { MineSectionContent(section, navigation, dependencies, previews, recent, retry, shown.mid, series) }
                             }
@@ -150,15 +150,15 @@ private fun MinePreviewKind.playbackSource(): PlaybackCollectionSource = when (t
 
 @Composable
 private fun MineContentInset(content: @Composable () -> Unit) {
-    val inset = TeakUiStyle.design.contentInset(14.dp)
+    val inset = TeakUiStyle.design.contentInset(8.dp)
     Box(Modifier.padding(horizontal = inset)) { content() }
 }
 
 @Composable
 private fun MineShortcuts(navigation: MineNavigation) {
     val classic = TeakUiStyle.isClassic
-    Column(verticalArrangement = Arrangement.spacedBy(TeakUiStyle.design.itemSpacing(12.dp, 6.dp))) {
-        Text("常用功能", Modifier.padding(horizontal = if (classic) 16.dp else 7.dp), fontSize = 12.sp,
+    Column(verticalArrangement = Arrangement.spacedBy(TeakUiStyle.design.itemSpacing(4.dp, 2.dp))) {
+        Text("常用功能", Modifier.padding(horizontal = if (classic) 12.dp else 6.dp), fontSize = 12.sp,
             color = MiuixTheme.colorScheme.onBackgroundVariant)
         MineQuickActions(
             rememberCardSurfaceShape(),

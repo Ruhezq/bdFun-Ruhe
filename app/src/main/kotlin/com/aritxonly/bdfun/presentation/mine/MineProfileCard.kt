@@ -1,5 +1,9 @@
 package com.aritxonly.bdfun.ui
 
+// 「我的」页资料卡：结构沿用作者（头像 + 昵称/等级/硬币/大会员 + 关注三列两行），
+// 但整体尺寸保持私人订制的紧凑档：56dp 头像、26dp 个人空间按钮、12/8 的间距。
+// 关注栏仍是数字在上、标签在下的双行结构，只把字号收小，不退回原版大字号。
+
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -62,18 +66,18 @@ internal fun MineProfileCard(shown: UserProfile, cardShape: androidx.compose.ui.
         modifier = Modifier
             .fillMaxWidth()
             .background(colors.surfaceContainer, cardShape)
-            .padding(start = 20.dp, end = 20.dp, bottom = 20.dp),
+            .padding(start = 12.dp, end = 12.dp, bottom = 8.dp),
     ) {
-        Row(Modifier.fillMaxWidth().trimBottom(24.dp), verticalAlignment = Alignment.Bottom) {
-            // 描边画在外侧，同时把头像缩到 66dp：整体外径仍是原来的 76dp，不会比内描边时更大。
+        Row(Modifier.fillMaxWidth().trimBottom(18.dp), verticalAlignment = Alignment.Bottom) {
+            // 紧凑档：外径 56dp、内 48dp，描边按同比例收细。
             Box(
                 modifier = Modifier
-                    .size(76.dp)
+                    .size(56.dp)
                     .drawBehind {
                         drawCircle(
                             color = colors.surfaceContainer,
-                            radius = size.minDimension / 2f - 2.5.dp.toPx(),
-                            style = Stroke(width = 5.dp.toPx()),
+                            radius = size.minDimension / 2f - 2.dp.toPx(),
+                            style = Stroke(width = 4.dp.toPx()),
                         )
                     },
                 contentAlignment = Alignment.Center,
@@ -81,22 +85,22 @@ internal fun MineProfileCard(shown: UserProfile, cardShape: androidx.compose.ui.
                 AsyncImage(
                     model = avatarModel, contentDescription = "头像",
                     contentScale = ContentScale.Crop,
-                    modifier = Modifier.size(66.dp).clip(CircleShape).background(colors.surfaceContainerHigh),
+                    modifier = Modifier.size(48.dp).clip(CircleShape).background(colors.surfaceContainerHigh),
                 )
                 // 与个人空间页同款弧线+圆点点缀，尺寸按 76dp 外径等比缩小。
-                AvatarAccent(outerSize = 76.dp)
+                AvatarAccent(outerSize = 56.dp)
             }
             Spacer(Modifier.weight(1f))
-            TeakSlotButton(onClick = { navigation.onOpenSpace(shown.mid) }, modifier = Modifier.height(32.dp), cornerRadius = 16.dp, minWidth = 0.dp,
+            TeakSlotButton(onClick = { navigation.onOpenSpace(shown.mid) }, modifier = Modifier.height(26.dp), cornerRadius = 13.dp, minWidth = 0.dp,
                 colors = ButtonDefaults.buttonColors(color = colors.surfaceContainerHigh, contentColor = colors.onBackground),
-                minHeight = 32.dp, insideMargin = PaddingValues(horizontal = 16.dp)) {
-                Text("个人空间 ↗", fontSize = 11.7.sp, maxLines = 1, color = colors.onBackground)
+                minHeight = 26.dp, insideMargin = PaddingValues(horizontal = 12.dp)) {
+                Text("个人空间 ↗", fontSize = 11.sp, maxLines = 1, color = colors.onBackground)
             }
         }
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(3.dp))
         Row(verticalAlignment = Alignment.CenterVertically) { MineIdentity(shown) }
 
-        Spacer(Modifier.height(22.dp))
+        Spacer(Modifier.height(8.dp))
         Row(modifier = Modifier.fillMaxWidth()) {
             StatCell("关注", shown.following, Modifier.weight(1f).clickable(interactionSource = null, indication = null) { navigation.onOpenRelation(shown.mid, false) })
             StatCell("订阅者", shown.follower, Modifier.weight(1f).clickable(interactionSource = null, indication = null) { navigation.onOpenRelation(shown.mid, true) })
@@ -107,17 +111,12 @@ internal fun MineProfileCard(shown: UserProfile, cardShape: androidx.compose.ui.
 
 @Composable
 private fun androidx.compose.foundation.layout.RowScope.MineIdentity(shown: UserProfile) {
-    val colors = MiuixTheme.colorScheme
     Column(modifier = Modifier.weight(1f)) {
         MineNameAndLevel(shown)
-        Spacer(Modifier.height(9.dp))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            if (shown.vip) {
-                // 与个人主页同一枚大会员胶囊，不再单独实现一套粉底浅色文字。
-                AccountVipBadge(text = shown.vipLabel.ifBlank { "大会员" })
-                Spacer(Modifier.width(9.dp))
-            }
-            Text("硬币 ${"%.1f".format(shown.coins)}", color = colors.onBackgroundVariant, fontSize = 11.sp)
+        if (shown.vip) {
+            // 与个人主页同一枚大会员胶囊，不再单独实现一套粉底浅色文字。
+            Spacer(Modifier.height(4.dp))
+            AccountVipBadge(text = shown.vipLabel.ifBlank { "大会员" })
         }
     }
 }
@@ -129,8 +128,8 @@ private fun MineNameAndLevel(shown: UserProfile) {
         Text(
             text = shown.name,
             color = colors.onBackground,
-            fontSize = 23.sp,
-            lineHeight = 28.sp,
+            fontSize = 19.sp,
+            lineHeight = 23.sp,
             fontWeight = FontWeight.Medium,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -150,6 +149,14 @@ private fun MineNameAndLevel(shown: UserProfile) {
             ),
             contentDescription = "LV${shown.level}",
             modifier = Modifier.size(width = 22.dp, height = 10.dp),
+        )
+        Spacer(Modifier.width(6.dp))
+        Text(
+            text = "硬币 ${"%.1f".format(shown.coins)}",
+            color = colors.onBackgroundVariant,
+            fontSize = 11.sp,
+            lineHeight = 13.sp,
+            maxLines = 1,
         )
     }
 }

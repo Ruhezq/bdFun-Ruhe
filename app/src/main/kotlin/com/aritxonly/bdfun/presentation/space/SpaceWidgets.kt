@@ -21,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -140,6 +141,34 @@ internal fun SpaceStat(label: String, value: Long, modifier: Modifier = Modifier
             text = label,
             color = colors.onBackgroundVariant,
             fontSize = 12.sp,
+        )
+    }
+}
+
+/**
+ * 硬币行内显示：跟在 UID 后面，图标 + 数值 + 标签都在同一行，
+ * 不再占用关注 / 订阅者 / 获赞那一栏。
+ */
+@Composable
+internal fun SpaceCoinInline(coins: Double, modifier: Modifier = Modifier) {
+    val colors = MiuixTheme.colorScheme
+    Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
+        // 硬币图标用作者原版字形，不再用自绘资源。
+        AppGlyph(teakIcons.drawables.CoinsFilled, colors.onBackgroundVariant, size = 12.dp)
+        Spacer(Modifier.width(3.dp))
+        Text(
+            text = "%.1f".format(coins),
+            color = colors.onBackground,
+            fontSize = 11.sp,
+            fontWeight = FontWeight.Medium,
+            maxLines = 1,
+        )
+        Spacer(Modifier.width(3.dp))
+        Text(
+            text = "硬币",
+            color = colors.onBackgroundVariant,
+            fontSize = 9.5.sp,
+            maxLines = 1,
         )
     }
 }

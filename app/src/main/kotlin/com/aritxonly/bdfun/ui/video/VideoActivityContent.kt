@@ -40,8 +40,14 @@ internal fun VideoActivityContent(
     val page = LocalVideoPageState.current
     val directFeed = rememberDirectPortraitFeed(browsing, settings)
     val initialVideo = if (directFeed != null) {
-        directFeed.items.value.firstOrNull() ?: return
-    } else rememberVideoActivityEntry(route?.snapshot, requestedBvid, requestedAid, host, page.dependencies.controllers) ?: return
+        directFeed.items.value.firstOrNull()
+    } else rememberVideoActivityEntry(route?.snapshot, requestedBvid, requestedAid, host, page.dependencies.controllers)
+    if (initialVideo == null) {
+        // 详情数据还没准备好时这一层是空内容，没有任何更内层的返回处理；这里兜底退出视频页，
+        // 免得返回事件落到来源页，把整个任务一起送进后台。
+        OneTakeBackHandler { host.onBack() }
+        return
+    }
     LaunchedEffect(initialVideo) { browsing.start(initialVideo) }
     val session by browsing.state.collectAsState()
     val video = session.current?.video ?: initialVideo

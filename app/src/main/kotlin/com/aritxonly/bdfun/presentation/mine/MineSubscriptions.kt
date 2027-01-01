@@ -12,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
@@ -58,20 +59,20 @@ internal fun MineSubscriptions(section: MineSection, mid: Long, dependencies: Mi
     val select = rememberMineSeriesClick(anime, dependencies, navigation.onOpenVideo)
     androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_RESUME) { pages.refreshIfStale() }
     pages.Load { dependencies.loadSeries(mid, it, anime) }
-    Column(verticalArrangement = Arrangement.spacedBy(TeakUiStyle.design.itemSpacing(12.dp, 6.dp))) {
+    Column(verticalArrangement = Arrangement.spacedBy(TeakUiStyle.design.itemSpacing(4.dp, 2.dp))) {
         MinePreviewHeader(if (anime) "我的追番" else "我的订阅") {
             MineListActivity.open(context, section, mid, series = pages.snapshot())
         }
         val shape = rememberCardShape()
         BoxWithConstraints(Modifier.fillMaxWidth().clip(cardSurfaceShape(shape))
-            .background(MiuixTheme.colorScheme.surfaceContainer).padding(16.dp), contentAlignment = Alignment.Center) {
-            val width = ((maxWidth - 12.dp).coerceAtLeast(0.dp) / 2).coerceAtMost(180.dp)
-            val seriesWidth = (maxWidth * .79f).coerceAtMost(290.dp)
+            .background(MiuixTheme.colorScheme.surfaceContainer).padding(6.dp), contentAlignment = Alignment.Center) {
+            val width = ((maxWidth - 8.dp).coerceAtLeast(0.dp) / 3).coerceAtMost(96.dp)
+            val seriesWidth = (maxWidth * .58f).coerceAtMost(190.dp)
             CardBoundary(shape, enabled = !TeakUiStyle.isClassic) {
                 if (pages.rows.isEmpty()) pages.Footer(if (anime) "暂无追番" else "暂无订阅的合集")
-                else FullBleedRow(16.dp, Modifier.fillMaxWidth(), Arrangement.spacedBy(12.dp)) {
+                else FullBleedRow(8.dp, Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp)) {
                     items(pages.rows.take(5), key = { it.id }) { entry ->
-                        if (anime) MineSeriesRow(entry, true, select, Modifier.width(seriesWidth))
+                        if (anime) MineSeriesRow(entry, true, select, Modifier.width(seriesWidth), coverWidth = 68.dp)
                         else {
                             val anchor = rememberOneTakeAnchor()
                             MineFolderCard(entry.cover, entry.title, entry.note, width, anchor.modifier) { select(entry, anchor) }
@@ -115,14 +116,17 @@ internal fun rememberMineSeriesClick(anime: Boolean, dependencies: MineDependenc
 }
 
 @Composable
-internal fun MineSeriesRow(series: MineSeries, anime: Boolean, select: (MineSeries, OneTakeAnchor?) -> Unit, modifier: Modifier = Modifier) {
+internal fun MineSeriesRow(series: MineSeries, anime: Boolean, select: (MineSeries, OneTakeAnchor?) -> Unit, modifier: Modifier = Modifier,
+    coverWidth: Dp? = null) {
+    // 紧凑模式只给我的页首屏用：封面按窄卡缩，信息区只留一行标题，追番行不再占掉半屏。
+    val compact = coverWidth != null
     val anchor = rememberOneTakeAnchor()
     val cover = rememberCoverClip()
     val context = LocalContext.current
     Row(modifier.then(anchor.modifier).clickable(interactionSource = null, indication = null) {
         if (anime) anchor.openSeason(context, series.id, cover.radiusPx()) { select(series, null) } else select(series, anchor)
     }) {
-        Box(Modifier.width(if (anime) BangumiRowCoverWidth else 142.dp).aspectRatio(if (anime) .75f else 16f / 9f)
+        Box(Modifier.width(coverWidth ?: if (anime) BangumiRowCoverWidth else 118.dp).aspectRatio(if (anime) .75f else 16f / 9f)
             .then(cover.modifier).background(MiuixTheme.colorScheme.surfaceContainerHigh)) {
             AsyncImage(rememberImageRequest(series.cover), null, Modifier.fillMaxSize(),
                 contentScale = if (anime) ContentScale.Fit else ContentScale.Crop)
@@ -130,22 +134,22 @@ internal fun MineSeriesRow(series: MineSeries, anime: Boolean, select: (MineSeri
         }
         val info = Modifier.weight(1f).padding(start = 10.dp)
         if (anime) {
-            Column(info.heightIn(min = 126.dp), verticalArrangement = Arrangement.SpaceBetween) {
-                Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+            Column(info.heightIn(min = if (compact) 58.dp else 92.dp), verticalArrangement = Arrangement.SpaceBetween) {
+                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                     Text(series.title, style = VideoCardTitleStyle, color = MiuixTheme.colorScheme.onBackground,
-                        maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        maxLines = if (compact) 1 else 2, overflow = TextOverflow.Ellipsis)
                     val origin = listOf(series.premiere, series.areas).filter { it.isNotBlank() }.joinToString(" · ")
-                    if (origin.isNotBlank()) PgcNote(origin)
-                    if (series.styles.isNotBlank()) PgcNote(series.styles)
+                    if (!compact && origin.isNotBlank()) PgcNote(origin)
+                    if (!compact && series.styles.isNotBlank()) PgcNote(series.styles)
                 }
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     val update = listOf(series.note, series.renewal).filter { it.isNotBlank() }.joinToString(" · ")
-                    if (update.isNotBlank()) PgcNote(update, maxLines = 2)
+                    if (update.isNotBlank()) PgcNote(update, maxLines = if (compact) 1 else 2)
                     if (series.progress.isNotBlank()) PgcNote(series.progress)
                 }
             }
         } else {
-            Column(info.padding(top = 3.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Column(info.padding(top = 2.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(series.title, style = VideoCardTitleStyle, color = MiuixTheme.colorScheme.onBackground,
                     maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Text(series.note, style = VideoCardOwnerStyle, color = MiuixTheme.colorScheme.onBackgroundVariant,

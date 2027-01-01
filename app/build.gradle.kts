@@ -44,10 +44,12 @@ val keystoreProps = Properties().apply {
 val releaseStoreFile = providers.environmentVariable("ANDROID_KEYSTORE_PATH").orNull
 
 val releaseVersion = providers.gradleProperty("releaseVersion").orElse("1.2.6").get()
-val versionMatch = Regex("(?:preview-(0|[1-9][0-9]?)\\.(0|[1-9][0-9]?)|(0|[1-9][0-9]{0,2})\\.(0|[1-9][0-9]?)\\.(0|[1-9][0-9]?))").matchEntire(releaseVersion)
-    ?: error("版本号必须为 preview-y.z 或 x.y.z，y/z 为 0..99")
+val versionMatch = Regex("(?:preview-(0|[1-9][0-9]?)\\.(0|[1-9][0-9]?)|(0|[1-9][0-9]{0,2})\\.(0|[1-9][0-9]?)\\.(0|[1-9][0-9]?)(?:\\.(0|[1-9][0-9]?))?)").matchEntire(releaseVersion)
+    ?: error("版本号必须为 preview-y.z 或 x.y.z[.w]，y/z/w 为 0..99")
 val versionParts = if (releaseVersion.startsWith("preview-")) listOf(0, versionMatch.groupValues[1].toInt(), versionMatch.groupValues[2].toInt())
-    else versionMatch.groupValues.drop(3).map(String::toInt)
+    // 第四段是自己的本地修订号（1.4.0.1 = 作者 1.4.0 之上的第 1 次自建），不参与 versionCode，
+    // 这样 versionCode 仍与作者的版本线同量级，作者发新版时还能正常覆盖安装。
+    else versionMatch.groupValues.drop(3).filter(String::isNotEmpty).map(String::toInt)
 val releaseCode = versionParts[0] * 10000 + versionParts[1] * 100 + versionParts[2]
 
 android {
@@ -62,6 +64,9 @@ android {
 
     defaultConfig {
         applicationId = pkgOverride ?: "com.aritxonly.bdfun"
+        // 自用共存版（-Ppkg 指定成非作者包名）在桌面加后缀，避免和作者原版同名同图标分不清。
+        manifestPlaceholders["appLabel"] =
+            if (pkgOverride == null || pkgOverride == "com.aritxonly.bdfun") "@string/app_name" else "bdFun 订制版"
         // miuix-blur 鐨?RuntimeShader 璺緞鍩虹嚎
         minSdk = 33
         testInstrumentationRunner = "com.aritxonly.bdfun.PrivateChatLaunchRegression"
@@ -118,7 +123,8 @@ android {
         debug {
             // 与 release 分开安装，避免相互覆盖；临时改包名做实验时不加后缀
             if (pkgOverride == null) applicationIdSuffix = ".debug"
-            versionNameSuffix = "-debug"
+            // 覆盖安装自用包时不带 -debug，版本号就是纯 1.4.0.1
+            if (pkgOverride == null) versionNameSuffix = "-debug"
         }
         release {
             // 正式包使用 release keystore；没配置时退回 debug 签名仅用于本地调试。

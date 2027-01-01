@@ -2,6 +2,7 @@ package com.aritxonly.bdfun
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -10,10 +11,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 
-/** 窄屏与宽屏共用的 UID/属地单行元信息：属地放左侧，与 UID 留小间距、不放分隔符。 */
+/** 窄屏与宽屏共用的 UID/属地单行元信息：属地放左侧，与 UID 留小间距、不放分隔符；硬币跟在 UID 后面。 */
 @Composable
 internal fun SpaceProfileMetaLine(
     mid: Long,
+    coins: Double = 0.0,
     ipLocation: String,
     color: Color,
     fontSize: TextUnit,
@@ -26,5 +28,6 @@ internal fun SpaceProfileMetaLine(
     ) {
         if (ipLocation.isNotBlank()) Text("IP属地：$ipLocation", color = color, fontSize = fontSize)
         Text("UID：$mid", color = color, fontSize = fontSize)
+        if (coins > 0.0) SpaceCoinInline(coins, Modifier.padding(start = 8.dp))
     }
 }

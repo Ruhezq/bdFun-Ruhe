@@ -42,11 +42,11 @@ internal fun SpaceProfileDetails(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .trimBottom(24.dp)
+            .trimBottom(22.dp)
             .padding(start = 16.dp, end = 16.dp, top = 0.dp),
     ) {
         SpaceProfileNameActions(content, actions)
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(5.dp))
         val sign = profile?.sign.orEmpty().ifBlank { "这个人很神秘，什么都没有写" }
         val signState = remember(sign) { SpaceSignStateHolder() }
         val signProgress = com.aritxonly.teakui.chrome.rememberManualProgress(
@@ -56,23 +56,31 @@ internal fun SpaceProfileDetails(
         )
         Box(Modifier.fillMaxWidth()) {
             Column {
-                Box(Modifier.fillMaxWidth().heightIn(min = if (signState.expandable) 20.dp else 0.dp).padding(end = if (signState.expandable) 24.dp else 0.dp)) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = if (signState.expandable) 20.dp else 0.dp)
+                        .padding(end = if (signState.expandable) 24.dp else 0.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                     SpaceProfileBadges(content, actions)
+                    // 充电不再单独占一行：缩成行尾的小标签，和等级 / 大会员 / 粉丝牌同一行。
+                    Spacer(Modifier.weight(1f))
+                    SpaceProfileCharge(content, actions)
                 }
                 SpaceOfficialProfile(content, actions)
-                Spacer(Modifier.height(10.dp))
+                Spacer(Modifier.height(7.dp))
                 ExpandableSign(sign, signState, signProgress)
             }
             if (signState.expandable) SpaceSignToggle(signState, signProgress)
         }
 
-        Spacer(Modifier.height(8.dp))
-        SpaceProfileCharge(content, actions)
         SpaceContractCard(content, actions)
 
         Spacer(Modifier.height(4.dp))
         SpaceProfileMetaLine(
             mid = mid,
+            coins = profile?.coins ?: 0.0,
             ipLocation = profile?.ipLocation.orEmpty(),
             color = colors.onBackgroundVariant,
             fontSize = 10.5.sp,
@@ -95,8 +103,8 @@ internal fun SpaceProfileNameActions(
         horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(
             text = profile?.name.orEmpty(), color = if (profile?.vip == true) colors.primary else colors.onBackground,
-            fontSize = 20.sp, lineHeight = 26.sp, fontWeight = FontWeight.SemiBold,
-            maxLines = 2, overflow = TextOverflow.Ellipsis,
+            fontSize = 20.sp, lineHeight = 25.sp, fontWeight = FontWeight.SemiBold,
+            maxLines = 1, overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
         )
             MessageCircleButton(
@@ -160,16 +168,18 @@ internal fun SpaceProfileCharge(
                     openInAppWebPage(context, "https://space.bilibili.com/$mid/upower/rank")
                 }.onFailure { context.showToast("无法打开充电页") }
             }
-            .padding(vertical = 2.dp),
+            .padding(start = 8.dp, top = 2.dp, bottom = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        ChargeGlyph(size = 14.dp)
-        Spacer(Modifier.width(4.dp))
+        ChargeGlyph(size = 12.dp)
+        Spacer(Modifier.width(3.dp))
         val charging = profile?.chargingCount ?: 0L
         Text(
-            text = "${formatCountNoDecimal(charging)}人已为其充电",
+            // 行尾小标签，用「N人充电」代替长句，避免撑高一行。
+            text = "${formatCountNoDecimal(charging)}人充电",
             color = colors.onBackgroundVariant,
-            fontSize = 11.5.sp,
+            fontSize = 10.5.sp,
+            maxLines = 1,
         )
     }
 }

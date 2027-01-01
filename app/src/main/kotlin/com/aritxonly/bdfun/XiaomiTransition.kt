@@ -41,6 +41,32 @@ internal class XiaomiTransition private constructor(
         private const val EXTRA = "bdfun.scale203"
         private val pending = mutableMapOf<Long, Frame>()
 
+        // 转场截屏到 startActivity 之间有一段窗口，此时前台仍是来源页。用户在这段窗口里按返回，
+        // 事件会落到首页，看起来就是“点进视频还没加载就退回桌面”。用计数标记截屏期间，
+        // 由来源页把这次返回转成“放弃打开”。
+        private var capturing = 0
+        private var cancelOpening = false
+
+        internal fun beginCapture() {
+            capturing++
+        }
+
+        internal fun endCapture() {
+            if (capturing > 0) capturing--
+        }
+
+        internal fun requestCancelOpening(): Boolean {
+            if (capturing <= 0) return false
+            cancelOpening = true
+            return true
+        }
+
+        internal fun takeCancelOpening(): Boolean {
+            val requested = cancelOpening
+            cancelOpening = false
+            return requested
+        }
+
         fun attach(intent: Intent, frame: Frame) {
             val key = System.nanoTime()
             intent.putExtra(EXTRA, key)

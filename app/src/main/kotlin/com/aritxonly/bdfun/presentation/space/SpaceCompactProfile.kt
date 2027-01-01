@@ -27,7 +27,7 @@ internal fun SpaceCompactProfile(
             modifier = Modifier
                 .fillMaxWidth()
                 .background(colors.background)
-                .padding(top = 12.dp, bottom = 0.dp),
+                .padding(top = 11.dp, bottom = 0.dp),
         ) {
             SpaceAvatarStats(content, actions)
 
@@ -37,7 +37,7 @@ internal fun SpaceCompactProfile(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = 9.dp, bottom = 6.dp),
+                    .padding(top = 8.dp, bottom = 5.dp),
                 horizontalArrangement = Arrangement.Center,
             ) {
                 TeakPagerTabs(

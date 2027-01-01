@@ -34,6 +34,12 @@ import com.aritxonly.bdfun.feature.mine.application.*
 import com.aritxonly.bdfun.feature.library.application.historyProgress
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
+// 预览栏：卡内留白 9dp、标题与卡片 6dp、两列间距 8dp、封面最宽 170dp，视频标题只留一行。
+private val MinePreviewCardPadding = 9.dp
+private val MinePreviewTitleGap = 6.dp
+private val MinePreviewTileGap = 8.dp
+private val MinePreviewCoverMaxWidth = 170.dp
+
 @Composable
 internal fun MinePreviewCard(kind: MinePreviewKind, section: MinePreviewSection, navigation: MineNavigation,
     prepareQueue: (List<com.aritxonly.bdfun.core.model.video.VideoItem>, String) -> Unit, openLikes: () -> Unit, retry: () -> Unit) {
@@ -50,12 +56,12 @@ internal fun MinePreviewCard(kind: MinePreviewKind, section: MinePreviewSection,
         MinePreviewKind.WatchLater -> "稍后再看"
     }
 
-    Column(verticalArrangement = Arrangement.spacedBy(TeakUiStyle.design.itemSpacing(12.dp, 6.dp))) {
+    Column(verticalArrangement = Arrangement.spacedBy(TeakUiStyle.design.itemSpacing(MinePreviewTitleGap, MinePreviewTitleGap / 2))) {
         MinePreviewHeader(title, openAll)
         val shape = rememberCardShape()
         Column(
             Modifier.fillMaxWidth().clip(cardSurfaceShape(shape))
-                .background(MiuixTheme.colorScheme.surfaceContainer).padding(16.dp),
+                .background(MiuixTheme.colorScheme.surfaceContainer).padding(MinePreviewCardPadding),
         ) {
             CardBoundary(shape, enabled = !TeakUiStyle.isClassic) {
                 MinePreviewBody(kind, section, navigation, openAll, prepareQueue, retry)
@@ -69,7 +75,7 @@ internal fun MinePreviewHeader(title: String, onClick: () -> Unit) {
     val color = MiuixTheme.colorScheme.onBackgroundVariant
     Row(
         Modifier.fillMaxWidth().clickable(interactionSource = null, indication = null, onClick = onClick)
-            .padding(horizontal = if (TeakUiStyle.isClassic) 16.dp else 7.dp),
+            .padding(horizontal = if (TeakUiStyle.isClassic) 10.dp else 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(title, Modifier.weight(1f), fontSize = 12.sp, color = color)
@@ -84,12 +90,12 @@ private fun MinePreviewBody(kind: MinePreviewKind, section: MinePreviewSection, 
     openAll: () -> Unit, prepareQueue: (List<com.aritxonly.bdfun.core.model.video.VideoItem>, String) -> Unit,
     retry: () -> Unit) {
     BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val videoWidth = ((maxWidth - 12.dp).coerceAtLeast(0.dp) / 2).coerceAtMost(180.dp)
+        val videoWidth = ((maxWidth - MinePreviewTileGap).coerceAtLeast(0.dp) / 2).coerceAtMost(MinePreviewCoverMaxWidth)
         val density = LocalDensity.current
         val textHeight = with(density) {
-            VideoCardTitleLineHeightSp.sp.toDp() * 2 + 6.dp + 2.dp + maxOf(22.dp, 20.sp.toDp())
+            VideoCardTitleLineHeightSp.sp.toDp() + 3.dp + 1.dp + maxOf(17.dp, 15.sp.toDp())
         }
-        val bodyHeight = videoWidth / (16f / 9f) + textHeight + 12.dp
+        val bodyHeight = videoWidth / (16f / 9f) + textHeight + 8.dp
         // 固定的是与实际内容相同的预留高度；字体缩放和窗口宽度仍参与尺寸计算。
         Box(Modifier.fillMaxWidth().height(bodyHeight), contentAlignment = Alignment.Center) {
             when {
@@ -110,7 +116,7 @@ private fun MinePreviewBody(kind: MinePreviewKind, section: MinePreviewSection, 
 @Composable
 private fun MineFolderPreviews(section: MinePreviewSection, openAll: () -> Unit, coverWidth: Dp) {
     if (section.folders.isEmpty()) MinePreviewMessage("还没有收藏夹")
-    FullBleedRow(sidePadding = 16.dp, modifier = Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    FullBleedRow(sidePadding = 8.dp, modifier = Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(MinePreviewTileGap)) {
         items(section.folders, key = { it.id }) { folder ->
             MineFolderCard(folder.cover, folder.title, "共 ${folder.count} 个视频", coverWidth, onClick = openAll)
         }
@@ -120,12 +126,12 @@ private fun MineFolderPreviews(section: MinePreviewSection, openAll: () -> Unit,
 @Composable
 internal fun MineFolderCard(cover: String, title: String, count: String, width: Dp, modifier: Modifier = Modifier, onClick: () -> Unit) {
     Column(modifier.width(width).reuseMediaCardLayer().clickable(interactionSource = null, indication = null, onClick = onClick),
-        verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        verticalArrangement = Arrangement.spacedBy(4.dp)) {
         AsyncImage(rememberImageRequest(cover), null, contentScale = ContentScale.Crop,
             modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(rememberMediaCardShape())
                 .background(MiuixTheme.colorScheme.surfaceContainerHigh))
-        val inset = Modifier.padding(start = 8.dp, end = 4.dp)
-        Text(title, inset, minLines = 2, maxLines = 2, overflow = TextOverflow.Ellipsis,
+        val inset = Modifier.padding(start = 6.dp, end = 3.dp)
+        Text(title, inset, minLines = 1, maxLines = 1, overflow = TextOverflow.Ellipsis,
             style = VideoCardTitleStyle, color = MiuixTheme.colorScheme.onBackground)
         Text(count, inset, maxLines = 1, style = VideoCardOwnerStyle,
             color = MiuixTheme.colorScheme.onBackgroundVariant)
@@ -140,8 +146,8 @@ private fun MineVideoPreviews(section: MinePreviewSection, history: Boolean, nav
         section.likes.takeIf { it.isNotEmpty() } ?: section.entries.map { it.mineVideo(history) }
     }
     val context = LocalContext.current
-    val ownerHeight = with(LocalDensity.current) { maxOf(22.dp, 20.sp.toDp()) }
-    FullBleedRow(sidePadding = 16.dp, modifier = Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    val ownerHeight = with(LocalDensity.current) { maxOf(17.dp, 15.sp.toDp()) }
+    FullBleedRow(sidePadding = 8.dp, modifier = Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(MinePreviewTileGap)) {
         itemsIndexed(section.entries, key = { index, entry -> "${entry.bvid}-$index" }) { index, entry ->
             val video = videos.getOrNull(index) ?: entry.mineVideo(history)
             val anchor = rememberOneTakeAnchor()
@@ -149,7 +155,7 @@ private fun MineVideoPreviews(section: MinePreviewSection, history: Boolean, nav
                 prepareQueue(videos, video.bvid)
                 anchor.open(context, video, 12f * context.resources.displayMetrics.density) { navigation.onOpenVideo(video) }
             },
-                verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(rememberMediaCardShape())
                     .background(MiuixTheme.colorScheme.surfaceContainerHigh)) {
                     AsyncImage(rememberImageRequest(entry.cover), null, contentScale = ContentScale.Crop,
@@ -167,10 +173,10 @@ private fun MineVideoPreviews(section: MinePreviewSection, history: Boolean, nav
                         HistoryCoverProgress(fraction, Modifier.align(Alignment.BottomStart))
                     }
                 }
-                Text(entry.title, Modifier.padding(start = 8.dp, end = 4.dp), minLines = 2, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                Text(entry.title, Modifier.padding(start = 8.dp, end = 4.dp), minLines = 1, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     style = VideoCardTitleStyle,
                     color = MiuixTheme.colorScheme.onBackground)
-                Row(Modifier.padding(start = 8.dp, end = 4.dp, top = 2.dp).height(ownerHeight),
+                Row(Modifier.padding(start = 8.dp, end = 4.dp).height(ownerHeight),
                     verticalAlignment = Alignment.CenterVertically) {
                     if (entry.author.isNotBlank()) VideoOwnerBadges(video)
                     Text(entry.author.ifBlank { com.aritxonly.bdfun.core.common.formatVideoPublishTime(entry.viewedAt) }, minLines = 1, maxLines = 1, overflow = TextOverflow.Ellipsis,
@@ -184,6 +190,6 @@ private fun MineVideoPreviews(section: MinePreviewSection, history: Boolean, nav
 
 @Composable
 private fun MinePreviewMessage(message: String) {
-    Text(message, Modifier.padding(vertical = 14.dp), fontSize = 13.sp,
+    Text(message, Modifier.padding(vertical = 6.dp), fontSize = 13.sp,
         color = MiuixTheme.colorScheme.onBackgroundVariant)
 }

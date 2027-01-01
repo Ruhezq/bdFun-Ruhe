@@ -3,6 +3,7 @@ package com.aritxonly.bdfun.ui
 import com.aritxonly.teakui.icons.AdaptiveTeakUIIcons.Companion.current as teakIcons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -28,6 +29,10 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 internal val MineBlue = Color(0xFF3C9BD9)
 
+/** 常用功能图标取主题品牌色（默认 AC 粉），与页面强调色保持一致。 */
+private val MineAccent: Color
+    @Composable get() = com.aritxonly.bdfun.AppAccent
+
 @Composable
 internal fun MineQuickActions(cardShape: androidx.compose.ui.graphics.Shape, navigation: MineNavigation) {
     val colors = MiuixTheme.colorScheme
@@ -36,20 +41,20 @@ internal fun MineQuickActions(cardShape: androidx.compose.ui.graphics.Shape, nav
             .fillMaxWidth()
             .clip(cardShape)
             .background(colors.surfaceContainer)
-            .padding(vertical = 18.dp),
+            .padding(vertical = 7.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         QuickAction("离线缓存", Modifier.weight(1f), onClick = navigation.onOpenCache) {
-            androidx.compose.material3.Icon(teakIcons.Download, null, Modifier.size(26.dp), tint = MineBlue)
+            androidx.compose.material3.Icon(teakIcons.Download, null, Modifier.size(20.dp), tint = MineAccent)
         }
         QuickAction("历史记录", Modifier.weight(1f), onClick = navigation.onOpenHistory) {
-            androidx.compose.material3.Icon(teakIcons.Recent, null, Modifier.size(26.dp), tint = MineBlue)
+            androidx.compose.material3.Icon(teakIcons.Recent, null, Modifier.size(20.dp), tint = MineAccent)
         }
         QuickAction("我的收藏", Modifier.weight(1f), onClick = navigation.onOpenLibrary) {
-            ResourceGlyph(res = TeakIcon.Star, tint = MineBlue, size = 26.dp)
+            ResourceGlyph(res = TeakIcon.Star, tint = MineAccent, size = 20.dp)
         }
         QuickAction("稍后再看", Modifier.weight(1f), onClick = navigation.onOpenWatchLater) {
-            androidx.compose.material3.Icon(teakIcons.SearchDevice, null, Modifier.size(26.dp), tint = MineBlue)
+            androidx.compose.material3.Icon(teakIcons.SearchDevice, null, Modifier.size(20.dp), tint = MineAccent)
         }
     }
 }
@@ -64,11 +69,28 @@ internal fun StatCell(label: String, value: Long, modifier: Modifier = Modifier)
         Text(
             text = formatCount(value),
             color = colors.onBackground,
-            fontSize = 20.sp,
-            lineHeight = 28.sp,
+            fontSize = 16.sp,
+            lineHeight = 20.sp,
             fontWeight = FontWeight.Medium,
         )
-        Text(text = label, color = colors.onBackgroundVariant, fontSize = 11.sp)
+        Text(text = label, color = colors.onBackgroundVariant, fontSize = 10.sp, lineHeight = 13.sp)
+    }
+}
+
+/** 紧凑统计：数字和标签挤在一行，我的页里关注/订阅者/获赞只占一行高度。 */
+@Composable
+internal fun StatInline(label: String, value: Long, modifier: Modifier = Modifier) {
+    val colors = MiuixTheme.colorScheme
+    Row(modifier = modifier, verticalAlignment = Alignment.Bottom) {
+        Text(
+            text = formatCount(value),
+            color = colors.onBackground,
+            fontSize = 13.sp,
+            lineHeight = 16.sp,
+            fontWeight = FontWeight.Medium,
+        )
+        Spacer(Modifier.width(3.dp))
+        Text(text = label, color = colors.onBackgroundVariant, fontSize = 10.sp, lineHeight = 13.sp)
     }
 }
 
@@ -85,9 +107,9 @@ private fun QuickAction(
         modifier = modifier.clickable(interactionSource = null, indication = null) { haptics.tap(); onClick() },
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Box(modifier = Modifier.size(34.dp), contentAlignment = Alignment.Center) { icon() }
-        Spacer(Modifier.height(11.dp))
-        Text(text = label, color = colors.onBackground, fontSize = 11.5.sp)
+        Box(modifier = Modifier.size(26.dp), contentAlignment = Alignment.Center) { icon() }
+        Spacer(Modifier.height(3.dp))
+        Text(text = label, color = colors.onBackground, fontSize = 10.5.sp)
     }
 }
 

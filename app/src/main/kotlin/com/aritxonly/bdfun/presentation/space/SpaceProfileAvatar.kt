@@ -140,13 +140,14 @@ internal fun SpaceAvatarStats(
                             .clip(RoundedCornerShape(18.dp))
                             .background(colors.surfaceContainer),
                     )
-                    .padding(vertical = 8.dp),
+                    .padding(vertical = 7.dp),
                 horizontalArrangement = Arrangement.SpaceEvenly,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 SpaceStat("关注", profile?.following ?: 0, Modifier.weight(1f).clickable { RelationActivity.open(context, mid, false) })
                 SpaceStat("订阅者", profile?.follower ?: 0, Modifier.weight(1f).clickable { RelationActivity.open(context, mid, true) })
                 SpaceStat("获赞", profile?.likes ?: 0, Modifier.weight(1f))
+                // 硬币已撤销回资料区：跟在 UID 后面显示，不再占统计栏第四格。
             }
 
         }

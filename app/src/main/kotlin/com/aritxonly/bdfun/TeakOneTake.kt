@@ -115,8 +115,15 @@ object TeakOneTake {
             return
         }
         val bounds = Rect(anchor)
+        XiaomiTransition.beginCapture()
         XiaomiTransition.capture(activity, bounds, radiusPx, foregroundColor, source) { frame ->
+            XiaomiTransition.endCapture()
             if (activity.isDestroyed || activity.isFinishing) return@capture
+            // 截屏期间用户按了返回：放弃这次打开，停在原页面。
+            if (XiaomiTransition.takeCancelOpening()) {
+                trace("path=plain reason=转场中返回")
+                return@capture
+            }
             if (frame == null) {
                 fallback()
                 return@capture

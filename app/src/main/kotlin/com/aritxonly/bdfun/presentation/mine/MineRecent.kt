@@ -28,7 +28,7 @@ import com.aritxonly.bdfun.feature.sent.application.formatSentAt
 internal fun MineRecent(cardShape: androidx.compose.ui.graphics.Shape, records: List<SentRecord>, navigation: MineNavigation) {
     val colors = MiuixTheme.colorScheme
     Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(
-        com.aritxonly.teakui.theme.TeakUiStyle.design.itemSpacing(12.dp, 6.dp),
+        com.aritxonly.teakui.theme.TeakUiStyle.design.itemSpacing(4.dp, 2.dp),
     )) {
         MinePreviewHeader("我的评论与弹幕", navigation.onOpenSentHistory)
         if (records.isNotEmpty()) {
@@ -52,11 +52,11 @@ private fun MineRecentRecord(record: SentRecord, navigation: MineNavigation) {
             ) {
                 navigation.openRecord(record)
             }
-            .padding(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 8.dp),
+            .padding(start = 10.dp, end = 10.dp, top = 3.dp, bottom = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         RoleBadge(text = if (isDanmaku) "弹幕" else "评论", fontSize = 11.sp)
-        Spacer(Modifier.width(8.dp))
+        Spacer(Modifier.width(6.dp))
         Text(
             text = record.text,
             color = colors.onBackgroundVariant,
