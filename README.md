@@ -5,9 +5,9 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/QxTeak/bdFun/releases"><img src="https://img.shields.io/github/v/release/QxTeak/bdFun?include_prereleases&label=release&color=FF6699&style=flat-square" alt="release"></a>
-  <a href="https://github.com/QxTeak/bdFun/releases"><img src="https://img.shields.io/github/downloads/QxTeak/bdFun/total?label=downloads&color=4CAF50&style=flat-square" alt="downloads"></a>
-  <img src="https://img.shields.io/github/license/QxTeak/bdFun?label=license&color=FFA500&style=flat-square" alt="license">
+  <a href="https://github.com/Ruhezq/bdFun-Ruhe/releases"><img src="https://img.shields.io/github/v/release/Ruhezq/bdFun-Ruhe?include_prereleases&label=release&color=FF6699&style=flat-square" alt="release"></a>
+  <a href="https://github.com/Ruhezq/bdFun-Ruhe/releases"><img src="https://img.shields.io/github/downloads/Ruhezq/bdFun-Ruhe/total?label=downloads&color=4CAF50&style=flat-square" alt="downloads"></a>
+  <img src="https://img.shields.io/github/license/Ruhezq/bdFun-Ruhe?label=license&color=FFA500&style=flat-square" alt="license">
   <img src="https://img.shields.io/badge/platform-Android-3DDC84?logo=android&logoColor=white&style=flat-square" alt="platform">
   <img src="https://img.shields.io/badge/Kotlin-2.4.21-7F52FF?logo=kotlin&logoColor=white&style=flat-square" alt="kotlin">
   <img src="https://img.shields.io/badge/Compose-Jetpack-4285F4?logo=jetpackcompose&logoColor=white&style=flat-square" alt="compose">
@@ -16,21 +16,18 @@
 
 bdFun 是一个第三方哔哩哔哩 Android 客户端，使用 Kotlin + Jetpack Compose 编写，致力于轻快、流畅、简洁、美观的使用体验。
 
+> 本仓库为个人自用订制版，基于原作者 [QxTeak/bdFun](https://github.com/QxTeak/bdFun) 修改，仅调整了部分页面排版并修复了个别问题，完整功能说明与完整界面预览请前往原作者仓库。安装包见 [Releases](https://github.com/Ruhezq/bdFun-Ruhe/releases)。
+
 > 本项目为第三方非官方客户端，与哔哩哔哩（上海宽娱数码科技有限公司）及其关联方无任何隶属、授权或合作关系。项目仅用于学习、研究与技术交流，不提供、不包含、不传播任何破解内容、付费内容绕过机制或会员权益破解功能。
 
 ## 界面预览
 
+这里只展示我改动过的界面（首页推荐流、动态页、我的页），其余页面的完整预览请前往原作者仓库：[QxTeak/bdFun](https://github.com/QxTeak/bdFun)。
+
 <p align="center">
-  <img src="docs/preview/shot-1.png" height="340" alt="界面预览 1">
-  <img src="docs/preview/shot-2.png" height="340" alt="界面预览 2">
-  <img src="docs/preview/shot-3.png" height="340" alt="界面预览 3">
-  <img src="docs/preview/shot-4.png" height="340" alt="界面预览 4">
-</p>
-<p align="center">
-  <img src="docs/preview/shot-5.png" height="340" alt="界面预览 5">
-  <img src="docs/preview/shot-6.png" height="340" alt="界面预览 6">
-  <img src="docs/preview/shot-7.png" height="340" alt="界面预览 7">
-  <img src="docs/preview/shot-8.png" height="340" alt="界面预览 8">
+  <img src="docs/preview/custom-1.jpg" height="400" alt="首页推荐流">
+  <img src="docs/preview/custom-2.jpg" height="400" alt="动态页">
+  <img src="docs/preview/custom-3.jpg" height="400" alt="我的页">
 </p>
 
 整体采用 HyperOS 4 的设计风格。
