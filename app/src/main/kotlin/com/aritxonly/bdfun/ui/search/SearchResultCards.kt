@@ -221,7 +221,12 @@ private fun SearchResultInfo(
             val label = metaLabel ?: if ((showDate || viewedAt > 0L) && timestamp > 0L)
                 if (viewedAt > 0L) com.aritxonly.bdfun.core.common.formatViewedAt(timestamp)
                 else com.aritxonly.bdfun.core.common.formatVideoPublishTime(timestamp) else ""
-            VideoRowStats(label, if (isSubmission || viewedAt > 0L) 0L else video.play)
+            VideoRowStats(
+                label,
+                if (isSubmission || viewedAt > 0L) 0L else video.play,
+                // 搜索结果、相关推荐按原版哔哩哔哩的样式补上弹幕数；投稿页另有 SubmissionStats。
+                if (isSubmission || viewedAt > 0L) 0L else video.danmaku,
+            )
         }
         if (isSubmission) {
             SubmissionStats(video.play, video.danmaku, Modifier.padding(end = if (hasMore) 24.dp else 0.dp))
