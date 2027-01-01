@@ -45,7 +45,7 @@ private val WeChatGreen = Color(0xFF07C160)
 
 @Composable
 fun DonationScreen() {
-    val pager = rememberPagerState { 2 }
+    val pager = rememberPagerState { 4 }
     val scope = rememberCoroutineScope()
     val inset = TeakUiStyle.design.contentInset(TeakChromeDefaults.ContentHorizontalPadding)
     Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()
@@ -69,7 +69,12 @@ fun DonationScreen() {
 }
 
 // 两侧各补半个全角字宽，和「支付宝」同宽，由直播分类组件统一处理碰撞、回弹和逐枚裁剪。
-private val donationChips = listOf(TeakChip(0, "\u2002微信\u2002"), TeakChip(1, "支付宝"))
+private val donationChips = listOf(
+    TeakChip(0, "原作者微信"),
+    TeakChip(1, "原作者支付宝"),
+    TeakChip(2, "定制版微信"),
+    TeakChip(3, "定制版支付宝"),
+)
 
 @Composable
 private fun DonationMethods(pager: PagerState, select: (Int) -> Unit) {
@@ -86,7 +91,10 @@ private fun DonationMethods(pager: PagerState, select: (Int) -> Unit) {
         val padding = with(density) {
             (((constraints.maxWidth - gap.roundToPx() - labelsWidth).coerceAtLeast(0) / 4).toDp() - 12.dp).coerceAtLeast(0.dp)
         }
-        val progress = (pager.currentPage + pager.currentPageOffsetFraction).coerceIn(0f, 1f)
+        // 4 页交替：偶数页偏微信绿、奇数页偏支付宝蓝，翻页时在两者之间过渡。
+        val pageIndex = pager.currentPage
+        val offsetFraction = pager.currentPageOffsetFraction.coerceIn(-1f, 1f)
+        val progress = if (pageIndex % 2 == 0) offsetFraction.coerceIn(0f, 1f) else (1f - offsetFraction).coerceIn(0f, 1f)
         MiuixTheme(colors = colors.copy(primary = lerp(WeChatGreen, AlipayBlue, progress))) {
             TeakSlidingChipRow(
                 chips = donationChips,
@@ -115,24 +123,40 @@ private fun DonationQrCard(method: Int) {
             ) {
                 DonationQr(
                     image = R.drawable.donation_qr,
-                    name = "绮锡Teak",
-                    description = "绮锡Teak 微信收款码",
+                    name = "原作者 绮锡Teak",
+                    description = "原作者 绮锡Teak 微信收款码",
                     accent = WeChatGreen,
                     modifier = Modifier.weight(1f),
                 )
                 DonationQr(
                     image = R.drawable.donation_qr_partner,
-                    name = "音唯AritxOnly",
-                    description = "音唯AritxOnly 微信收款码",
+                    name = "原作者 音唯AritxOnly",
+                    description = "原作者 音唯AritxOnly 微信收款码",
                     accent = WeChatGreen,
                     modifier = Modifier.weight(1f),
                 )
             }
-        } else {
+        } else if (method == 1) {
             DonationQr(
                 image = R.drawable.donation_alipay,
-                name = "绮锡Teak",
-                description = "绮锡Teak 支付宝收款码",
+                name = "原作者 绮锡Teak",
+                description = "原作者 绮锡Teak 支付宝收款码",
+                accent = AlipayBlue,
+                modifier = Modifier.width(minOf(maxWidth * 0.72f, qrWidth)),
+            )
+        } else if (method == 2) {
+            DonationQr(
+                image = R.drawable.donation_qr_custom_wechat,
+                name = "定制版作者 阿柒",
+                description = "定制版作者 阿柒 微信收款码",
+                accent = WeChatGreen,
+                modifier = Modifier.width(minOf(maxWidth * 0.72f, qrWidth)),
+            )
+        } else {
+            DonationQr(
+                image = R.drawable.donation_qr_custom_alipay,
+                name = "定制版作者 阿柒",
+                description = "定制版作者 阿柒 支付宝收款码",
                 accent = AlipayBlue,
                 modifier = Modifier.width(minOf(maxWidth * 0.72f, qrWidth)),
             )

@@ -1075,7 +1075,7 @@
         ]
       },
       {
-        "title": "开发者",
+        "title": "原作者",
         "settings": [
           {
             "pref_name": "developer_aritx",
@@ -1088,6 +1088,18 @@
             "pref_name": "developer_teak",
             "type": "developer",
             "title": "Teak",
+            "storage": "none",
+            "default": ""
+          }
+        ]
+      },
+      {
+        "title": "定制版作者",
+        "settings": [
+          {
+            "pref_name": "custom_author_qq",
+            "type": "developer",
+            "title": "Secret 阿柒（定制版作者）",
             "storage": "none",
             "default": ""
           }

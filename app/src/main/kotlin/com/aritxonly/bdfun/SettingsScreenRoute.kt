@@ -77,6 +77,21 @@ internal fun openSettingsQqGroup(context: android.content.Context, group: String
         .onFailure { context.showToast("无法打开 QQ，请确认已安装 QQ") }
 }
 
+
+internal const val CustomAuthorQq = "276338459"
+
+/** 定制版作者 QQ：先走 mqqapi 打开加好友卡片，没装 QQ 就回退网页。 */
+internal fun openSettingsQqFriend(context: android.content.Context, uin: String = CustomAuthorQq) {
+    val qqScheme = Uri.parse(
+        "mqqapi://card/show_pslcard?src_type=internal&version=1&uin=$uin&card_type=person&source=qrcode",
+    )
+    val qqIntent = Intent(Intent.ACTION_VIEW, qqScheme).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    if (runCatching { context.startActivity(qqIntent) }.isSuccess) return
+    val web = Uri.parse("https://wpa.qq.com/msgrd?v=3&uin=$uin&site=qq&menu=yes")
+    runCatching { openInAppWebPage(context, web.toString()) }
+        .onFailure { context.showToast("无法打开 QQ，请手动添加：$uin") }
+}
+
 /** 推荐保持独立存储，启动层仅向索引渲染器提供三项展示扩展。 */
 @Composable
 private fun recommendationSettingsExtensions(

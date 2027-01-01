@@ -14,6 +14,12 @@ internal fun IndexedActionComponent(entry: Setting, runtime: SettingsPageRuntime
     when (entry.prefName) {
         "developer_aritx" -> DeveloperRow(entry.title, R.drawable.dev_artix, "https://github.com/AritxOnly", runtime.navigation.onDeveloper)
         "developer_teak" -> DeveloperRow(entry.title, R.drawable.dev_teak, "https://github.com/QxTeak", runtime.navigation.onDeveloper)
+        "custom_author_qq" -> {
+            val context = androidx.compose.ui.platform.LocalContext.current
+            TeakSettingsActionRow(entry.title, trailing = "QQ " + com.aritxonly.bdfun.CustomAuthorQq) {
+                com.aritxonly.bdfun.openSettingsQqFriend(context)
+            }
+        }
         "contributor_xubu" -> DeveloperRow(entry.title, R.drawable.contributor_xubu, "https://github.com/xu-bu", runtime.navigation.onDeveloper)
         "contributor_maochenyu" -> DeveloperRow(entry.title, R.drawable.contributor_maochenyu, "https://github.com/maochenyu-me", runtime.navigation.onDeveloper)
         "contributor_huocai250" -> DeveloperRow(entry.title, R.drawable.contributor_huocai250, "https://github.com/huocai250", runtime.navigation.onDeveloper)
